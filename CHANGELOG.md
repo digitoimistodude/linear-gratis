@@ -1,3 +1,7 @@
+### 0.9.9: 2026-12-08
+
+* Hide archived issues from public view lookups (dude-specific change)
+
 ### 0.9.8: 2026-11-11
 
 * Upgrade Next.js to 15.5.29 for CVE-2026-126187, Ref: DEV-2629

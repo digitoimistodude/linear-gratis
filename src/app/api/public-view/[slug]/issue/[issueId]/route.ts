@@ -154,6 +154,7 @@ export async function GET(
           }
           createdAt
           updatedAt
+          archivedAt
           comments @include(if: $includeComments) {
             nodes {
               id
@@ -249,6 +250,7 @@ export async function GET(
           };
           createdAt: string;
           updatedAt: string;
+          archivedAt?: string | null;
           comments?: {
             nodes: Array<{
               id: string;
@@ -318,6 +320,7 @@ export async function GET(
         projectId: issue.project?.id ?? null,
         teamId: issue.team?.id ?? null,
         stateName: issue.state?.name ?? null,
+        archivedAt: issue.archivedAt ?? null,
       })
     ) {
       return NextResponse.json({ error: 'Issue not found' }, { status: 404 });

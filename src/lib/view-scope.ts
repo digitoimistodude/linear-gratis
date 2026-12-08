@@ -9,6 +9,7 @@ export type IssueScopeFields = {
   projectId?: string | null;
   teamId?: string | null;
   stateName?: string | null;
+  archivedAt?: string | null;
 };
 
 type ScopeView = Pick<
@@ -31,6 +32,9 @@ type ScopeView = Pick<
 export function issueInViewScope(view: ScopeView, issue: IssueScopeFields): boolean {
   // Exclusions are stored as issue UUIDs; issue.id is always the UUID even when
   // the request addressed the issue by its human identifier (DEV-123).
+  // The list endpoints never return archived issues, so neither may lookups.
+  if (issue.archivedAt) return false;
+
   const excluded = new Set(view.excluded_issue_ids ?? []);
   if (excluded.has(issue.id)) return false;
 
@@ -77,6 +81,7 @@ export async function fetchIssueScope(
         project { id }
         team { id }
         state { name }
+        archivedAt
       }
     }
   `;
@@ -97,16 +102,18 @@ export async function fetchIssueScope(
           project?: { id: string } | null;
           team?: { id: string } | null;
           state?: { name: string } | null;
+          archivedAt?: string | null;
         } | null;
       };
     };
     const issue = json.data?.issue;
-    if (!issue) return null;
+    if (!issue || issue.archivedAt) return null;
     return {
       id: issue.id,
       projectId: issue.project?.id ?? null,
       teamId: issue.team?.id ?? null,
       stateName: issue.state?.name ?? null,
+      archivedAt: issue.archivedAt ?? null,
     };
   } catch {
     return null;
